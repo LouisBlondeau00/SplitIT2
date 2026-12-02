@@ -75,10 +75,17 @@ def remove_member(member_id):
 
 
 def compute_shares(amount, member_ids, payer_id):
-    """Split one amount between members and return {member_id: share}."""
+    """Split one amount between members and return {member_id: share}.
+
+    Shares are in whole cents and add up to the amount exactly; the payer takes any leftover cent.
+    """
+    total_cents = round(amount * 100)
+    base_cents = total_cents // len(member_ids)
+    leftover_cents = total_cents - base_cents * len(member_ids)
     shares = {}
     for member_id in member_ids:
-        shares[member_id] = amount / len(member_ids)
+        shares[member_id] = base_cents / 100
+    shares[payer_id] = (base_cents + leftover_cents) / 100
     return shares
 
 
@@ -135,7 +142,7 @@ def expense_rows(group_id):
             "Description": expense["description"],
             "Paid by": payer_name,
             "Amount": "€" + expense["amount"],
-            "Each": "€" + str(each),
+            "Each": "€" + f"{each:.2f}" if each is not None else "",
             "Date": expense["date"],
         })
     return rows
