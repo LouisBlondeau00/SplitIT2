@@ -75,11 +75,22 @@ def show_expenses(group_id):
         description = st.text_input("Description")
         amount = st.number_input("Amount (€)", step=0.01, format="%.2f")
         payer_name = st.selectbox("Paid by", names)
+        category = st.selectbox("Category", logic.CATEGORIES)
         date = st.date_input("Date")
         if st.form_submit_button("Add expense"):
             payer_id = member_id_for(members, payer_name)
-            logic.add_expense(group_id, payer_id, description, amount, str(date))
+            logic.add_expense(group_id, payer_id, description, amount, str(date), category)
             st.rerun()
+
+
+def show_category_totals(group_id):
+    """Total spent per category, one line each, e.g. 'fun: €30.00'."""
+    st.subheader("Totals by category")
+    totals = logic.category_totals(group_id)
+    if len(totals) == 0:
+        st.write("No expenses yet.")
+    for category, total in totals.items():
+        st.write(category + ": €" + f"{total:.2f}")
 
 
 def show_balances(group_id):
@@ -103,6 +114,7 @@ def show_group_page(group_id):
     st.title(logic.group_title(group))
     show_members(group_id)
     show_expenses(group_id)
+    show_category_totals(group_id)
     show_balances(group_id)
     show_settle_up(group_id)
 
