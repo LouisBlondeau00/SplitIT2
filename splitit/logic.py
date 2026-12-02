@@ -2,6 +2,9 @@
 
 import db
 
+# The fixed list of expense categories, in the order the form shows them.
+CATEGORIES = ["rent", "groceries", "fun", "transport", "other"]
+
 
 def get_groups():
     """Return every group as a list of dicts."""
@@ -51,8 +54,8 @@ def add_member(group_id, name):
     return member["id"]
 
 
-def add_expense(group_id, payer_id, description, amount, date):
-    """Save a new expense, paid by one member for the whole group, and return its id."""
+def add_expense(group_id, payer_id, description, amount, date, category="other"):
+    """Save a new expense, paid by one member for the whole group, with its category, and return its id."""
     expense = {
         "id": db.next_id("expenses"),
         "group_id": group_id,
@@ -60,6 +63,7 @@ def add_expense(group_id, payer_id, description, amount, date):
         "description": description.strip(),
         "amount": amount,
         "date": date,
+        "category": category,
     }
     db.append_row("expenses", expense)
     return expense["id"]
@@ -129,6 +133,16 @@ def balance_lines(group_id):
         else:
             lines.append(member["name"] + " is settled up")
     return lines
+
+
+def category_totals(group_id):
+    """Return {category: total} for one group, in CATEGORIES order; categories with no expenses are left out."""
+    totals = {}
+    for category in CATEGORIES:
+        for expense in get_group_expenses(group_id):
+            if expense["category"] == category:
+                totals[category] = round(totals.get(category, 0.0) + float(expense["amount"]), 2)
+    return totals
 
 
 def expense_rows(group_id):
