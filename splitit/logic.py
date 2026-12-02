@@ -99,6 +99,21 @@ def compute_balances(group_id):
     return balances
 
 
+def balance_lines(group_id):
+    """Return one sentence per member, in members order, saying who is owed and who owes."""
+    balances = compute_balances(group_id)
+    lines = []
+    for member in get_group_members(group_id):
+        net = round(balances[member["id"]], 2)
+        if net > 0:
+            lines.append(member["name"] + " is owed €" + f"{net:.2f}")
+        elif net < 0:
+            lines.append(member["name"] + " owes €" + f"{-net:.2f}")
+        else:
+            lines.append(member["name"] + " is settled up")
+    return lines
+
+
 def expense_rows(group_id):
     """Build the rows of the expenses table on the group page (one dict per expense)."""
     members = get_group_members(group_id)
